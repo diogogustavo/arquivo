@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Gerenciamento de Arquivos</title>
+    
+    <!-- Carregando Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definindo a fonte Inter, moderna e legível */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Fundo muito escuro para o tema dark */
+            background-color: #111827; /* Dark Slate Blue/Gray */
+        }
+        /* Estilos de transição para os botões de opção */
+        .option-button {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Estilo para a opção selecionada - apenas um destaque */
+        .selected {
+            border-color: #a78bfa; /* Tailwind Violet 400 */
+            background-color: #4c1d95; /* Tailwind Violet 900 */
+        }
+        /* Cores para a seção de Revisão no final */
+        .review-correct {
+            background-color: #065f46; /* Tailwind Emerald 800 */
+        }
+        .review-incorrect {
+            background-color: #991b1b; /* Tailwind Red 800 */
+        }
+        /* Estilo para o loader (caso o Gemini API seja reativado) */
+        .loader {
+            border-top-color: #3498db;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen p-4 bg-gray-900 text-white">
+
+    <!-- Botão Voltar Menu: Mais moderno, com ícone, gradiente e efeito premium -->
+    <div class="w-full max-w-4xl mb-6 flex justify-start">
+        <a 
+            href="index.html"
+            class="
+                inline-flex items-center space-x-2 
+                px-6 py-2 
+                text-sm font-semibold 
+                rounded-full shadow-lg 
+                text-white 
+                bg-gradient-to-r from-purple-600 to-indigo-600 
+                hover:from-purple-700 hover:to-indigo-700 
+                focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500/50 focus:ring-offset-gray-900
+                transition duration-200 ease-in-out
+                transform hover:-translate-y-0.5 active:scale-95
+            "
+        >
+            <!-- Ícone de Casa para representar o Menu, mais intuitivo -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            <span>Voltar ao Menu</span>
+        </a>
+    </div>
+
+    <!-- Conteúdo Principal do Quiz -->
+    <div class="bg-gray-800 p-6 md:p-10 rounded-xl shadow-2xl max-w-4xl w-full">
+        <h1 class="text-3xl font-extrabold text-teal-400 mb-6 border-b pb-3 border-gray-700 text-center">
+            Quiz de Gerenciamento de Arquivos 🧠
+        </h1>
+
+        <!-- Seção de Perguntas -->
+        <div id="question-section" class="space-y-6">
+            <p id="question-number" class="text-lg font-medium text-purple-400 text-center">Pergunta 1 de 10</p>
+            <h2 id="question-text" class="text-2xl font-bold mb-4"></h2>
+            
+            <!-- Opções de Resposta -->
+            <div id="options-container" class="space-y-4">
+                <!-- Botões de opções serão injetados aqui -->
+            </div>
+
+            <!-- Botão Próxima Pergunta -->
+            <div class="flex justify-center pt-4">
+                <button 
+                    id="next-button" 
+                    class="
+                        px-8 py-3 
+                        bg-purple-600 
+                        text-white font-bold 
+                        rounded-lg shadow-lg 
+                        hover:bg-purple-700 
+                        transition duration-150 ease-in-out 
+                        opacity-50 cursor-not-allowed
+                    "
+                    disabled
+                >
+                    Próxima Pergunta
+                </button>
+            </div>
+        </div>
+
+        <!-- Seção de Resultados -->
+        <div id="result-section" class="hidden text-center space-y-6">
+            <h2 id="final-message" class="text-4xl font-extrabold text-teal-400"></h2>
+            <p class="text-xl">Sua Pontuação Final:</p>
+            <p id="final-score" class="text-6xl font-black text-purple-400"></p>
+            <p id="motivation-message" class="text-lg text-gray-300"></p>
+
+            <h3 class="text-2xl font-bold text-indigo-400 mt-8 mb-4 border-t pt-4 border-gray-700">Revisão Detalhada</h3>
+            
+            <!-- Container onde as respostas corretas/incorretas serão listadas -->
+            <div id="review-container" class="space-y-4 text-left">
+                <!-- Itens de revisão serão injetados aqui -->
+            </div>
+
+            <!-- Botão Reiniciar Quiz -->
+            <button 
+                id="restart-button" 
+                class="
+                    mt-8 px-8 py-3 
+                    bg-teal-500 
+                    text-gray-900 font-bold 
+                    rounded-lg shadow-xl 
+                    hover:bg-teal-600 
+                    transition duration-150 ease-in-out
+                "
+            >
+                Tentar Novamente
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Dados do Quiz (Expandido para 10 perguntas)
+        const quizData = [
+            {
+                question: "O que é um 'Caminho Absoluto' em um sistema de arquivos?",
+                options: [
+                    "O caminho a partir da sua localização atual.",
+                    "O caminho completo, começando pela raiz do sistema.",
+                    "O nome do arquivo sem a extensão.",
+                    "Um link quebrado."
+                ],
+                answer: "O caminho completo, começando pela raiz do sistema.",
+                explanation: "O Caminho Absoluto especifica a localização de um arquivo a partir do diretório raiz, garantindo que o endereço seja único e completo."
+            },
+            {
+                question: "Qual extensão de arquivo é mais comum para um documento de texto simples, sem formatação?",
+                options: [
+                    ".pdf",
+                    ".txt",
+                    ".jpg",
+                    ".html"
+                ],
+                answer: ".txt",
+                explanation: "A extensão '.txt' (text) é usada para arquivos de texto puro, sem formatação complexa ou layout."
+            },
+            {
+                question: "O que o indicador '..' significa em um 'Caminho Relativo'?",
+                options: [
+                    "Diretório atual.",
+                    "Voltar um nível na estrutura de pastas (diretório pai).",
+                    "Diretório raiz do sistema.",
+                    "Um atalho para a área de trabalho."
+                ],
+                answer: "Voltar um nível na estrutura de pastas (diretório pai).",
+                explanation: "Em caminhos relativos, '..' é o comando universal para navegar para o diretório imediatamente superior (pai)."
+            },
+            {
+                question: "Qual o benefício de usar o padrão de data 'AAAA-MM-DD' nos nomes dos arquivos?",
+                options: [
+                    "Fica mais curto.",
+                    "Garante a ordenação cronológica correta, mesmo em sistemas diferentes.",
+                    "É um requisito de todos os sistemas operacionais.",
+                    "Não tem benefício prático."
+                ],
+                answer: "Garante a ordenação cronológica correta, mesmo em sistemas diferentes.",
+                explanation: "O formato 'AAAA-MM-DD' (ISO 8601) ordena os arquivos corretamente de forma natural (lexicográfica), colocando o ano na frente."
+            },
+            {
+                question: "Se você quer abrir um arquivo de imagem, qual extensão é a mais provável de ser usada?",
+                options: [
+                    ".zip",
+                    ".mp3",
+                    ".png",
+                    ".exe"
+                ],
+                answer: ".png",
+                explanation: "As extensões '.png' e '.jpg' são as mais comuns para imagens. '.mp3' é áudio, '.zip' é compressão e '.exe' é um executável."
+            },
+            {
+                question: "Qual dos seguintes caracteres é geralmente permitido em um nome de arquivo na maioria dos sistemas operacionais (Windows/macOS)?",
+                options: [
+                    "Barra invertida (\\)",
+                    "Barra (/) ",
+                    "Ponto de interrogação (?)",
+                    "Hífen (-)"
+                ],
+                answer: "Hífen (-)",
+                explanation: "A maioria dos sistemas de arquivos usa o hífen (-) e o underscore (_) como caracteres seguros e permitidos para nomeação de arquivos, enquanto os outros são frequentemente reservados como delimitadores de caminho ou caracteres curinga."
+            },
+            {
+                question: "O que é a desfragmentação de disco e qual seu principal objetivo?",
+                options: [
+                    "Reorganizar o disco para liberar espaço total.",
+                    "Reorganizar os dados fragmentados para acelerar o acesso.",
+                    "Apagar arquivos temporários.",
+                    "Mudar a letra da unidade de disco."
+                ],
+                answer: "Reorganizar os dados fragmentados para acelerar o acesso.",
+                explanation: "A desfragmentação reúne partes de arquivos que estão dispersas no disco, permitindo que o sistema operacional as leia de forma mais rápida e eficiente, otimizando o desempenho."
+            },
+            {
+                question: "Qual é o objetivo principal de um arquivo compactado (ex: .zip ou .rar)?",
+                options: [
+                    "Proteger o arquivo contra vírus.",
+                    "Reduzir o tamanho do arquivo e agrupar múltiplos arquivos.",
+                    "Tornar o arquivo executável em qualquer sistema.",
+                    "Mudar a codificação de caracteres do arquivo."
+                ],
+                answer: "Reduzir o tamanho do arquivo e agrupar múltiplos arquivos.",
+                explanation: "A compressão de arquivos usa algoritmos para diminuir o tamanho dos dados e é um método comum para transferir vários arquivos como um único pacote, além de economizar espaço de armazenamento."
+            },
+            {
+                question: "Em sistemas baseados em Unix/Linux, qual caractere indica o diretório 'home' do usuário?",
+                options: [
+                    "Til (~)",
+                    "Pipe (|)",
+                    "Arroba (@)",
+                    "Sinal de número (#)"
+                ],
+                answer: "Til (~)",
+                explanation: "O til (~) é uma convenção de atalho em ambientes Unix e Linux que representa o diretório inicial (home) do usuário logado, facilitando a navegação."
+            },
+            {
+                question: "Qual é a função do metadado de um arquivo (por exemplo, data de criação, tamanho)?",
+                options: [
+                    "É o conteúdo principal do arquivo.",
+                    "Descreve as informações sobre o arquivo, mas não o seu conteúdo.",
+                    "É o programa usado para abrir o arquivo.",
+                    "Determina a segurança de acesso."
+                ],
+                answer: "Descreve as informações sobre o arquivo, mas não o seu conteúdo.",
+                explanation: "Metadados são 'dados sobre dados' e incluem informações como data de criação, autor e tamanho, que ajudam o sistema operacional e o usuário a gerenciar e categorizar o arquivo."
+            }
+        ];
+
+        // Variáveis de Estado
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+        // Armazena as respostas do usuário para revisão no final
+        let userResponses = [];
+
+        // Elementos do DOM
+        const questionSection = document.getElementById('question-section');
+        const resultSection = document.getElementById('result-section');
+        const questionNumberElement = document.getElementById('question-number');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const finalScoreElement = document.getElementById('final-score');
+        const restartButton = document.getElementById('restart-button');
+        const motivationMessageElement = document.getElementById('motivation-message');
+        const reviewContainer = document.getElementById('review-container');
+
+        // Função para carregar a pergunta atual
+        function loadQuestion() {
+            // Se o índice for maior que o número de perguntas, termina o quiz
+            if (currentQuestionIndex >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            // Resetar estado
+            selectedOption = null;
+            isAnswered = false;
+            optionsContainer.innerHTML = '';
+            nextButton.disabled = true;
+            nextButton.classList.add('opacity-50', 'cursor-not-allowed');
+            nextButton.classList.remove('opacity-100', 'cursor-pointer');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Atualizar texto e número da pergunta
+            questionNumberElement.textContent = `Pergunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+            questionTextElement.textContent = currentQuestion.question;
+
+            // Criar botões de opção
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add(
+                    'option-button', 
+                    'w-full', 'text-left', 'p-4', 
+                    'border-2', 'border-gray-600', 'rounded-lg', 
+                    'bg-gray-700', 'hover:bg-gray-600', 
+                    'font-medium', 'text-lg'
+                );
+                // O listener apenas registra a escolha e habilita o próximo botão
+                button.addEventListener('click', () => selectOption(button, option));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Função para selecionar uma opção
+        function selectOption(selectedButton, selectedText) {
+            if (isAnswered) return; // Impede múltiplas seleções até que clique em Próxima
+
+            // Remove a classe 'selected' de todos os botões
+            optionsContainer.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Adiciona a classe 'selected' apenas ao botão clicado
+            selectedButton.classList.add('selected');
+            
+            // Armazena a opção selecionada
+            selectedOption = selectedText;
+
+            // Habilitar botão 'Próxima Pergunta'
+            nextButton.disabled = false;
+            nextButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            nextButton.classList.add('opacity-100', 'cursor-pointer');
+        }
+
+        // Função para avançar para a próxima pergunta
+        function nextQuestion() {
+            if (selectedOption !== null) {
+                const currentQuestion = quizData[currentQuestionIndex];
+                
+                // 1. Armazenar a resposta do usuário
+                const isCorrect = selectedOption === currentQuestion.answer;
+                if (isCorrect) {
+                    score++;
+                }
+
+                userResponses.push({
+                    index: currentQuestionIndex + 1,
+                    question: currentQuestion.question,
+                    userAnswer: selectedOption,
+                    correctAnswer: currentQuestion.answer,
+                    explanation: currentQuestion.explanation,
+                    isCorrect: isCorrect
+                });
+                
+                // 2. Mover para a próxima pergunta
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                // Mensagem de erro simples, embora o botão 'Próxima' deva estar desabilitado
+                console.warn("Nenhuma opção selecionada.");
+            }
+        }
+
+        // Função para exibir os resultados E a revisão
+        function showResults() {
+            questionSection.style.display = 'none';
+            resultSection.style.display = 'block';
+            reviewContainer.innerHTML = ''; // Limpa o container de revisão
+            
+            document.getElementById('final-message').textContent = `Quiz Finalizado!`;
+
+            // O placar final
+            finalScoreElement.textContent = `${score} / ${quizData.length}`;
+
+            // Adicionar a mensagem de motivação
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = "Perfeito! Você é um mestre no Gerenciamento de Arquivos! 💾";
+            } else if (percentage >= 70) {
+                message = "Muito bom! Seus arquivos estão em boas mãos. 💪";
+            } else if (percentage >= 40) {
+                message = "Interessante! Você tem a base. Use a revisão abaixo para se aprofundar. 😉";
+            } else {
+                message = "Um bom começo! Revise os conceitos de caminhos e extensões na seção abaixo. Você consegue! 📚";
+            }
+            motivationMessageElement.textContent = message;
+
+            // Gerar a Revisão Detalhada
+            userResponses.forEach(response => {
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add(
+                    'p-4', 'rounded-lg', 'shadow-md', 'border', 'border-gray-700', 'space-y-2',
+                    response.isCorrect ? 'review-correct' : 'review-incorrect'
+                );
+                
+                // Determinar o status
+                const statusIcon = response.isCorrect ? '✅' : '❌';
+                const statusText = response.isCorrect ? 'Correto' : 'Incorreto';
+
+                reviewItem.innerHTML = `
+                    <p class="font-bold text-lg border-b border-gray-600 pb-2 mb-2">
+                        ${statusIcon} Pergunta ${response.index}: ${response.question}
+                    </p>
+                    <p class="text-sm">
+                        <span class="font-semibold">${statusText}:</span> Sua resposta foi "${response.userAnswer}".
+                    </p>
+                    ${!response.isCorrect ? `<p class="text-sm">
+                        <span class="font-semibold text-teal-200">Resposta Correta:</span> "${response.correctAnswer}".
+                    </p>` : ''}
+                    <p class="text-xs italic pt-2 border-t border-gray-700">
+                        <span class="font-semibold text-indigo-200">Explicação:</span> ${response.explanation}
+                    </p>
+                `;
+                reviewContainer.appendChild(reviewItem);
+            });
+        }
+
+        // Função para reiniciar o quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userResponses = []; // Limpa as respostas antigas
+            questionSection.style.display = 'block';
+            resultSection.style.display = 'none';
+            loadQuestion();
+        }
+
+        // Adicionar Listeners de Evento
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Inicializar o quiz ao carregar a página
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

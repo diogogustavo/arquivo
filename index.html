@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Inicial - Navegação</title>
+    <!-- Incluindo Tailwind CSS para estilização moderna e dark mode -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuração do Tailwind para habilitar Dark Mode por classe -->
+    <script>
+      tailwind.config = {
+        // Habilita o modo escuro usando a classe 'dark' no elemento <html>
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              // Define a fonte padrão como Inter
+              sans: ['Inter', 'sans-serif'],
+            },
+          }
+        }
+      }
+    </script>
+
+    <!-- Estilo para a fonte Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Transição suave para mudança de tema */
+            transition: background-color 0.3s;
+        }
+    </style>
+</head>
+<!-- O JavaScript irá adicionar ou remover a classe 'dark' no elemento <html>, mudando o tema -->
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Container Principal Centrado -->
+    <main class="w-full max-w-lg bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl space-y-8 transition-colors duration-300">
+        
+        <!-- Cabeçalho e Botão de Dark Mode -->
+        <header class="text-center space-y-2 relative">
+            
+            <!-- Botão de Alternância de Tema (Dark/Light Mode) -->
+            <button id="theme-toggle" class="absolute top-0 right-0 p-2 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition duration-300">
+                <!-- Ícone do Sol (Light Mode) / Lua (Dark Mode) -->
+                <svg id="sun-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="moon-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+            
+            <h1 class="text-4xl font-extrabold text-indigo-700 dark:text-indigo-400 transition-colors duration-300">
+                Página Inicial
+            </h1>
+            <h2 class="text-xl text-gray-600 dark:text-gray-400 transition-colors duration-300">
+                Menu de Navegação Principal
+            </h2>
+        </header>
+
+        <!-- Navegação (Menu) -->
+        <nav id="menu" class="space-y-4">
+            <!-- Título da Seção (Opções) -->
+            <p class="text-lg font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700 pb-2 mb-4 transition-colors duration-300">
+                Selecione uma Opção:
+            </p>
+
+            <!-- Botões de Navegação. Cores ajustadas para visibilidade no modo escuro. -->
+            <a href="conteudo.html" class="flex items-center justify-center w-full p-4 bg-indigo-500 text-white font-bold rounded-lg shadow-md hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700 transition duration-300 transform hover:scale-[1.02]">
+                📚 Conteúdo
+            </a>
+
+            <a href="jogo.html" class="flex items-center justify-center w-full p-4 bg-green-500 text-white font-bold rounded-lg shadow-md hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700 transition duration-300 transform hover:scale-[1.02]">
+                🎮 Jogos
+            </a>
+
+            <a href="quiz.html" class="flex items-center justify-center w-full p-4 bg-purple-500 text-white font-bold rounded-lg shadow-md hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700 transition duration-300 transform hover:scale-[1.02]">
+                🧠 Quiz
+            </a>
+        </nav>
+
+        <!-- Rodapé simples -->
+        <footer class="text-center pt-4 border-t border-gray-100 dark:border-gray-700 transition-colors duration-300">
+            <p class="text-sm text-gray-400">Desenvolvido com foco em usabilidade e design moderno.</p>
+        </footer>
+    </main>
+
+    <!-- Lógica JavaScript para Dark Mode -->
+    <script>
+        // Referência ao elemento raiz <html>
+        const htmlElement = document.documentElement;
+        // Referência ao botão de toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        // Referências aos ícones
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        /**
+         * Inicializa o tema lendo a preferência salva ou detectando o sistema.
+         */
+        function initializeTheme() {
+            // 1. Tenta carregar a preferência salva
+            const savedTheme = localStorage.getItem('theme');
+            
+            // 2. Se houver tema salvo, aplica
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateIcon();
+        }
+
+        /**
+         * Alterna o tema e salva a preferência.
+         */
+        function toggleTheme() {
+            // Inverte a classe 'dark'
+            htmlElement.classList.toggle('dark');
+            
+            // Salva a nova preferência
+            const isDarkMode = htmlElement.classList.contains('dark');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+
+            updateIcon();
+        }
+
+        /**
+         * Atualiza qual ícone (sol ou lua) deve ser exibido.
+         */
+        function updateIcon() {
+            const isDarkMode = htmlElement.classList.contains('dark');
+            
+            if (isDarkMode) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        // Adiciona o listener ao botão
+        themeToggle.addEventListener('click', toggleTheme);
+        
+        // Inicializa o tema ao carregar a página
+        initializeTheme();
+    </script>
+
+</body>
+</html>

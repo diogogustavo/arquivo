@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <div class="p-6 bg-white shadow-xl rounded-xl">
+    
+        <!-- Botão Voltar Menu: Mais moderno, com ícone, gradiente e efeito premium -->
+    <div class="w-full max-w-4xl mb-6 flex justify-start">
+        <a 
+            href="index.html"
+            class="
+                inline-flex items-center space-x-2 
+                px-6 py-2 
+                text-sm font-semibold 
+                rounded-full shadow-lg 
+                text-white 
+                bg-gradient-to-r from-purple-600 to-indigo-600 
+                hover:from-purple-700 hover:to-indigo-700 
+                focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-500/50 focus:ring-offset-gray-900
+                transition duration-200 ease-in-out
+                transform hover:-translate-y-0.5 active:scale-95
+            "
+        >
+            <!-- Ícone de Casa para representar o Menu, mais intuitivo -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            <span>Voltar ao Menu</span>
+        </a>
+    </div>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Arquivos Inteligente</title>
+    <!-- Carregamento do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definindo a fonte Inter e transições suaves */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Transição global para o modo escuro */
+            transition: background-color 0.6s, color 0.6s;
+        }
+
+        /* Cores base para o tema Light (padrão) */
+        :root {
+            --primary-color: #1e3a8a; /* Blue 800 */
+            --accent-color: #06b6d4; /* Cyan 500 para destaque */
+            --bg-light: #f9fafb; /* Gray 50 (Fundo mais claro) */
+            --text-light-main: #1f2937; /* Gray 800 (Texto principal) */
+            --text-light-secondary: #4b5563; /* Gray 600 (Texto secundário) */
+        }
+
+        /* Cores base para o tema Dark */
+        .dark {
+            --bg-dark: #0f172a; /* Slate 900 (Fundo mais escuro) */
+            --text-dark-main: #f3f4f6; /* Gray 100 (Texto principal) */
+            --text-dark-secondary: #9ca3af; /* Gray 400 (Texto secundário) */
+        }
+        
+        /* Aplicando cores dinâmicas */
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-light-main); 
+        }
+        .dark body {
+            background-color: var(--bg-dark);
+            color: var(--text-dark-main); 
+        }
+        
+        /* Estilo dos Cards de Seção */
+        .section-card {
+            border-left: 6px solid var(--accent-color); /* Borda lateral com cor de destaque */
+            background-color: white; /* Garante que o cartão seja branco no light mode */
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s;
+        }
+        .dark .section-card {
+             background-color: #1e293b; /* Slate 800 no dark mode */
+             box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        /* Estilo dos Cards de Tópicos */
+        .topic-item {
+            border: 1px solid #e5e7eb; /* Gray 200 */
+            transition: all 0.3s ease-in-out;
+            background-color: white;
+        }
+        .dark .topic-item {
+            border-color: #334155; /* Slate 700 */
+            background-color: #1e293b;
+        }
+        .topic-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3); /* Sombra do Cyan */
+        }
+
+        /* Estilizando o texto secundário (descrições) */
+        .text-secondary {
+            color: var(--text-light-secondary); 
+        }
+        .dark .text-secondary {
+            color: var(--text-dark-secondary); 
+        }
+
+        /* Estilização da Navegação Sticky */
+        #main-nav {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .dark #main-nav {
+            background-color: rgba(17, 24, 39, 0.9);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .nav-link:hover {
+            color: var(--accent-color);
+            transition: color 0.2s;
+        }
+
+        /* Ícone de sol/lua (para Dark Mode) */
+        #darkModeToggle svg {
+            transition: transform 0.3s ease-in-out;
+        }
+        #darkModeToggle:hover svg {
+            transform: rotate(360deg) scale(1.1);
+        }
+        
+        /* NOVO: Keyframes para a animação de surgimento */
+        @keyframes card-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(30px); /* Começa um pouco abaixo */
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* NOVO: Classe para aplicar a animação */
+        .animated-card {
+            opacity: 0; 
+            animation: card-reveal 0.7s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Cabeçalho Principal (Hero Section Aprimorada) -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-600 p-10 shadow-2xl relative overflow-hidden">
+        <div class="max-w-5xl mx-auto flex justify-between items-start text-white">
+            <div>
+                <h1 class="text-5xl sm:text-6xl font-extrabold mb-2 tracking-tight">
+                    Produtividade Digital
+                </h1>
+                <p class="text-blue-200 text-2xl mt-2 font-light">
+                    Otimize seu Gerenciamento de Arquivos.
+                </p>
+            </div>
+            
+            <!-- Botão de Dark Mode -->
+            <button id="darkModeToggle" class="p-3 rounded-full bg-indigo-500 hover:bg-cyan-400 focus:outline-none focus:ring-4 focus:ring-cyan-300 transition-all duration-500 shadow-lg">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Ícone padrão (Sol) - será trocado pelo JS se estiver em Dark Mode -->
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Menu de Navegação Sticky (Novo Elemento) -->
+    <nav id="main-nav" class="sticky top-0 z-10 w-full border-b border-gray-200 dark:border-gray-700 py-3">
+        <div class="max-w-5xl mx-auto px-6 sm:px-8 flex space-x-6 justify-center">
+            <a href="#o-que-e" class="nav-link text-sm sm:text-base font-medium text-gray-700 dark:text-gray-300 hover:text-cyan-500 transition-colors">O que é?</a>
+            <a href="#topicos-essenciais" class="nav-link text-sm sm:text-base font-medium text-gray-700 dark:text-gray-300 hover:text-cyan-500 transition-colors">Tópicos Chave</a>
+            <a href="#praticas-eficientes" class="nav-link text-sm sm:text-base font-medium text-gray-700 dark:text-gray-300 hover:text-cyan-500 transition-colors">Práticas</a>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-5xl mx-auto p-6 sm:p-8 space-y-20">
+
+        <!-- O QUE É GERENCIAMENTO DE ARQUIVOS -->
+        <section id="o-que-e">
+            <h2 class="text-3xl font-extrabold border-b-4 border-cyan-400 pb-3 mb-10 text-blue-700 dark:text-cyan-400 tracking-wide">
+                1. O que é Gerenciamento de Arquivos?
+            </h2>
+            <div class="section-card p-8 rounded-2xl dark:bg-slate-800">
+                <p class="mb-4 text-lg text-secondary leading-relaxed">
+                    O **Gerenciamento de Arquivos (GA)** é o processo sistemático de organização, armazenamento, nomeação e manutenção de informações digitais. É mais do que apenas criar pastas; trata-se de implementar uma estrutura lógica que permite a rápida localização, o uso eficiente e a segurança de todos os seus documentos, mídias e dados.
+                </p>
+                <p class="text-lg text-secondary leading-relaxed">
+                    Seja você um estudante, um profissional liberal ou uma grande empresa, um GA eficaz transforma o caos em produtividade, reduzindo o tempo gasto procurando por um arquivo de minutos para segundos. É a espinha dorsal de qualquer operação digital eficiente, garantindo que a informação certa esteja acessível no momento certo.
+                </p>
+            </div>
+        </section>
+
+        <!-- TÓPICOS ESSENCIAIS -->
+        <section id="topicos-essenciais">
+            <h2 class="text-3xl font-extrabold border-b-4 border-cyan-400 pb-3 mb-10 text-blue-700 dark:text-cyan-400 tracking-wide">
+                2. Tópicos Essenciais em Gerenciamento
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- Card 1: Estrutura -->
+                <div class="topic-item p-6 rounded-2xl dark:bg-slate-800 flex flex-col items-start shadow-md hover:shadow-xl">
+                    <div class="text-cyan-500 mb-3">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2 text-primary-color dark:text-gray-100">Estrutura de Pastas</h3>
+                    <p class="text-sm text-secondary">
+                        Definir uma árvore de pastas lógica e rasa, baseada em critérios fixos: Projeto, Cliente, Data ou Tipo.
+                    </p>
+                </div>
+                
+                <!-- Card 2: Nomenclatura -->
+                <div class="topic-item p-6 rounded-2xl dark:bg-slate-800 flex flex-col items-start shadow-md hover:shadow-xl">
+                    <div class="text-cyan-500 mb-3">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2 text-primary-color dark:text-gray-100">Padrões de Nomenclatura</h3>
+                    <p class="text-sm text-secondary">
+                        Sistema de nomes claro e consistente, incluindo data (AAAAMMDD), descrição e, se necessário, versão.
+                    </p>
+                </div>
+
+                <!-- Card 3: Backup -->
+                <div class="topic-item p-6 rounded-2xl dark:bg-slate-800 flex flex-col items-start shadow-md hover:shadow-xl">
+                    <div class="text-cyan-500 mb-3">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2 text-primary-color dark:text-gray-100">Backup e Versão</h3>
+                    <p class="text-sm text-secondary">
+                        Crucial para recuperação de desastres e histórico. Siga a Regra 3-2-1 para máxima segurança.
+                    </p>
+                </div>
+                
+                <!-- Card 4: Segurança -->
+                <div class="topic-item p-6 rounded-2xl dark:bg-slate-800 flex flex-col items-start shadow-md hover:shadow-xl">
+                    <div class="text-cyan-500 mb-3">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2 text-primary-color dark:text-gray-100">Segurança e Acesso</h3>
+                    <p class="text-sm text-secondary">
+                        Proteger dados sensíveis com criptografia e gerenciar permissões em ambientes compartilhados.
+                    </p>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- PRÁTICAS EFICIENTES DE ORGANIZAÇÃO DE DADOS -->
+        <section id="praticas-eficientes">
+            <h2 class="text-3xl font-extrabold border-b-4 border-cyan-400 pb-3 mb-10 text-blue-700 dark:text-cyan-400 tracking-wide">
+                3. Práticas Eficientes: Organize como um Profissional
+            </h2>
+            
+            <div class="space-y-10">
+                
+                <!-- Prática 1: Caixa de Entrada Zero (Animada com delay 0.2s) -->
+                <div class="section-card p-8 rounded-2xl bg-white dark:bg-slate-800 transition-colors duration-500 animated-card" style="animation-delay: 0.2s;">
+                    <h3 class="text-2xl font-bold mb-3 text-primary-color dark:text-gray-100 flex items-center">
+                        <span class="text-cyan-500 mr-4 text-3xl">🎯</span> Prática 1: "Caixa de Entrada" Zero para Downloads
+                    </h3>
+                    <p class="text-secondary">
+                        Trate a sua pasta de **Downloads** como uma caixa de entrada: o objetivo é mantê-la vazia. Ao baixar um arquivo, tome uma decisão imediata: (1) **Renomeie e Arquive** na pasta correta, (2) **Processe** (ex.: abra, preencha) e depois arquive/delete, ou (3) **Delete** se for temporário.
+                    </p>
+                </div>
+
+                <!-- Prática 2: A Regra 3-2-1 de Backup (Animada com delay 0.4s) -->
+                <div class="section-card p-8 rounded-2xl bg-white dark:bg-slate-800 transition-colors duration-500 animated-card" style="animation-delay: 0.4s;">
+                    <h3 class="text-2xl font-bold mb-3 text-primary-color dark:text-gray-100 flex items-center">
+                        <span class="text-cyan-500 mr-4 text-3xl">🔒</span> Prática 2: Implemente a Regra 3-2-1 de Backup
+                    </h3>
+                    <p class="text-secondary">
+                        Esta é a regra de ouro para a segurança dos dados:
+                        <ul class="list-disc list-inside mt-4 ml-4 space-y-2 text-secondary">
+                            <li>**3 Cópias** dos seus dados (o original e duas cópias).</li>
+                            <li>Em **2 Mídias** de armazenamento diferentes (ex: disco interno e HD externo).</li>
+                            <li>Com **1 Cópia Off-site** (em nuvem ou em um local físico diferente).</li>
+                        </ul>
+                    </p>
+                </div>
+
+                <!-- Prática 3: Otimize para a Busca, não para a Navegação (Animada com delay 0.6s) -->
+                <div class="section-card p-8 rounded-2xl bg-white dark:bg-slate-800 transition-colors duration-500 animated-card" style="animation-delay: 0.6s;">
+                    <h3 class="text-2xl font-bold mb-3 text-primary-color dark:text-gray-100 flex items-center">
+                        <span class="text-cyan-500 mr-4 text-3xl">🔍</span> Prática 3: Otimize para a Busca, não para a Navegação
+                    </h3>
+                    <p class="text-secondary">
+                        A maioria dos sistemas operacionais e softwares usa ferramentas de busca poderosas. Use a **busca** com base em palavras-chave em vez de gastar tempo navegando por subpastas. Seus padrões de nomenclatura e a inclusão de metadados relevantes são a chave.
+                    </p>
+                </div>
+                
+                <!-- Prática 4: Use um Sistema de Arquivamento (Arquivos Mortos) (Animada com delay 0.8s) -->
+                <div class="section-card p-8 rounded-2xl bg-white dark:bg-slate-800 transition-colors duration-500 animated-card" style="animation-delay: 0.8s;">
+                    <h3 class="text-2xl font-bold mb-3 text-primary-color dark:text-gray-100 flex items-center">
+                        <span class="text-cyan-500 mr-4 text-3xl">📦</span> Prática 4: Use um Sistema de Arquivamento
+                    </h3>
+                    <p class="text-secondary">
+                        Mova projetos finalizados ou documentos antigos para uma pasta de **"Arquivo"** (ou "00_ARQUIVADO"). Isso mantém suas pastas de trabalho ativas limpas e a sua mente focada apenas no que é relevante no presente, melhorando o desempenho e a clareza mental.
+                    </p>
+                </div>
+                
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="mt-20 p-8 bg-gray-200 dark:bg-gray-950 text-center text-secondary border-t border-gray-300 dark:border-gray-700 transition-colors duration-500">
+        <p class="text-sm sm:text-base">Desenvolvido com foco em produtividade e organização. © 2025 Gerenciamento Inteligente de Dados.</p>
+    </footer>
+
+    <!-- Script para Modo Escuro (Dark Mode) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('darkModeToggle');
+            const html = document.documentElement;
+
+            // Função para aplicar o tema
+            const applyTheme = (isDark) => {
+                if (isDark) {
+                    html.classList.add('dark');
+                    toggle.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>'; // Ícone da Lua
+                } else {
+                    html.classList.remove('dark');
+                    toggle.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>'; // Ícone do Sol
+                }
+            };
+
+            // 1. Verificar preferência do sistema operacional
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            // 2. Carregar preferência salva ou usar a do sistema
+            let isDark = localStorage.getItem('theme') === 'dark' || 
+                         (localStorage.getItem('theme') === null && prefersDark);
+
+            applyTheme(isDark);
+
+            // Listener para o botão de toggle
+            toggle.addEventListener('click', () => {
+                isDark = html.classList.toggle('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                applyTheme(isDark); // Chama para atualizar o ícone
+            });
+        });
+    </script>
+
+</body>
+</html>
